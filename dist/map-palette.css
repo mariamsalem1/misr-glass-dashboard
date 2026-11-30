@@ -1,0 +1,99 @@
+/* Shared palette sampled from the Egypt terrain map. */
+:root{
+ --map-night:#050e19;
+ --map-slate:#142533;
+ --map-edge:#2b5060;
+ --map-cyan:#64d9ed;
+ --map-text:#e8f4f8;
+ --fg-bg:var(--map-night);
+ --fg-panel:#101e2b;
+ --fg-line:var(--map-edge);
+ --fg-cyan:var(--map-cyan);
+ --line:var(--map-edge);
+ --cyan:var(--map-cyan);
+}
+body:not(.egypt-opening){
+ color:var(--map-text);
+ background:
+  linear-gradient(0deg,#89b5c509 1px,transparent 1px) 0 0/64px 64px,
+  linear-gradient(90deg,#89b5c509 1px,transparent 1px) 0 0/64px 64px,
+  radial-gradient(ellipse at 82% 8%,#143745 0%,transparent 52%),
+  radial-gradient(ellipse at 18% 90%,#152431,transparent 49%),
+  var(--map-night);
+ background-attachment:fixed;
+}
+body:not(.egypt-opening) header,body:not(.egypt-opening) nav{background:#081521;border-color:#263f4e}
+body:not(.egypt-opening) .nav-group button.active{background:#14323e;border-color:#387284;color:#cbf7ff}
+body:not(.egypt-opening) .nav-group button.active:before{background:var(--map-cyan)}
+body:not(.egypt-opening) :is(.panel,.metric-tile,.pillar-chart,.pillars,.fg-panel,.fg-kpi,.fg-line,.report-document){
+ background:linear-gradient(145deg,#142635,#0c1824);
+ border-color:var(--map-edge);
+}
+body:not(.egypt-opening) .fg-line[aria-pressed=true]{background:#153644;border-color:#54adbe}
+.utility-workspace{--u-border:var(--map-edge);--u-text:#bfd5df}
+.utility-workspace :is(.utility-top,.utility-strip,.utility-kpi,.utility-tile,.utility-detail){
+ background:linear-gradient(140deg,#142a39,#0b1e2b 85%);
+}
+.utility-workspace .utility-detail{background:radial-gradient(ellipse at 100% 0,#1a4050,#102432 72%)}
+.utility-workspace .utility-chart{background:#0a1926b0}
+/* Use the opening map artwork as the shared dashboard background image. */
+body:not(.egypt-opening){
+ background-image:
+  linear-gradient(90deg,#07121deb 0%,#08141fb8 48%,#06111dba 100%),
+  url("egypt-opening-map.png");
+ background-position:center,center 42%;
+ background-size:cover,cover;
+ background-repeat:no-repeat;
+ background-attachment:fixed;
+}
+/* Shared frosted glass surfaces and blurred terrain for the workspace tabs. */
+body:not(.egypt-opening){
+ isolation:isolate;
+ background:var(--map-night);
+}
+body:not(.egypt-opening)::before{
+ content:"";
+ position:fixed;
+ inset:-18px;
+ z-index:-1;
+ pointer-events:none;
+ background:url("egypt-opening-map.png") center 42%/cover no-repeat;
+ filter:blur(4px) saturate(1.10) brightness(.86);
+}
+body:not(.egypt-opening)::after{
+ content:"";
+ position:fixed;
+ inset:0;
+ z-index:-1;
+ pointer-events:none;
+ background:linear-gradient(110deg,#05111c82,#09172752 56%,#07142472);
+}
+body :is(.panel,.metric-tile,.pillar-chart,.pillars,.fg-panel,.fg-kpi,.fg-line,.report-document,.orbit-rail,.orbit-info,.orbit-lower,.egypt-panel,.maint-panel,.wf-panel,.wf-kpi,.wf-banner,.cctv-card,.utility-top,.utility-strip,.utility-kpi,.utility-tile,.utility-detail){
+ background:linear-gradient(145deg,#1e3a50a8,#0c1c2cba);
+ border-color:#638ea25c;
+ box-shadow:inset 0 1px 0 #d5f7ff16,0 4px 16px #02081438;
+ backdrop-filter:blur(7px);
+}
+body :is(.fg-line,.utility-tile,.utility-kpi,.cctv-card):hover,
+body :is(.fg-line,.utility-tile,.utility-kpi)[aria-pressed=true]{
+ border-color:var(--u-color,#69d3e4);
+ background:linear-gradient(145deg,#214c63bf,#142c41be);
+}
+body :is(.utility-chart,.maint-kpis>div,.maint-readings>div,.wf-engagement>div,.pillar-track){
+ background-color:#0b1a2b65;
+}
+body header,body nav,body.egypt-opening header,body.egypt-opening nav{
+ background:#0b1827d9;
+ border-color:#678da24a;
+}
+body :is(.fg-drawer,#detail){
+ background:linear-gradient(145deg,#1a3448f5,#0c1c2cf7);
+ border-color:#638ea290;
+}
+@media(prefers-reduced-transparency:reduce){
+ body :is(.panel,.metric-tile,.pillar-chart,.pillars,.fg-panel,.fg-kpi,.fg-line,.report-document,.orbit-rail,.orbit-info,.orbit-lower,.egypt-panel,.maint-panel,.wf-panel,.wf-kpi,.wf-banner,.cctv-card,.utility-top,.utility-strip,.utility-kpi,.utility-tile,.utility-detail){
+  background:#132739;
+  backdrop-filter:none;
+ }
+}
+

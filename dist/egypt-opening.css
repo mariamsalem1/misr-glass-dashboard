@@ -1,0 +1,151 @@
+body.egypt-opening{background:#050d17;--egypt-nav-width:225px}
+body.egypt-opening main{margin:0;padding:0;max-width:none}
+body.egypt-opening header{justify-content:flex-start;background:#091522;border-bottom:1px solid #294555}
+body.egypt-opening header .badge{margin-left:auto}
+.egypt-navigation{display:none}
+body.egypt-opening .egypt-navigation{display:inline-flex;gap:7px;align-items:center;border-color:#42768c;background:#112c3a;color:#b2f5ff;padding:8px 12px}
+body.egypt-opening nav{position:fixed;inset:72px auto 0 0;width:var(--egypt-nav-width);padding:12px;z-index:20;background:#0b1726;border-right:1px solid #39566b;flex-direction:column;overflow-y:auto;align-items:stretch}
+body.egypt-opening nav[hidden]{display:none!important}
+body.egypt-opening .nav-group{display:grid}
+body.egypt-opening .nav-group h2{display:block}
+.egypt-map{position:relative;min-height:calc(100dvh - 72px);container-type:inline-size;display:grid;justify-items:center;align-content:center;overflow:hidden;background:#050d17}
+.egypt-map-frame{position:relative;width:min(100%,calc((100dvh - 72px)*1.777));aspect-ratio:1672/941;isolation:isolate}
+.egypt-map-frame img{display:block;width:100%;height:100%;object-fit:contain;filter:saturate(1.48) contrast(1.08) brightness(1.12)}
+.egypt-map-frame:after{position:absolute;content:"";inset:0;pointer-events:none;background-image:url(egypt-opening-map.png);background-size:100% 100%;filter:saturate(2.4) blur(3px);mix-blend-mode:screen;opacity:.17}
+.egypt-title{position:absolute;z-index:3;top:15px;left:18px;pointer-events:none;text-shadow:0 2px 7px #020814}
+.egypt-title h1{font-size:clamp(19px,3vw,32px);margin:0;letter-spacing:-.015em}.egypt-title small{color:#a2d2e5}
+.egypt-pin{position:absolute;z-index:4;width:25px;height:25px;display:grid;place-items:center;border:1px solid #80ecff;border-radius:50%;transform:translate(-50%,-50%);padding:0;color:#d9fbff;background:#086380;box-shadow:0 0 9px #64dfff,0 0 21px #2586bd;font:600 11px Geist,system-ui}
+.egypt-pin[aria-pressed=true]{color:#062331;background:#abf6ff;box-shadow:0 0 0 4px #55d9ff44,0 0 21px #79ebff}
+.egypt-pin:hover{background:#7de7fd;color:#062331}
+.egypt-panel{z-index:5;position:absolute;bottom:18px;right:18px;width:min(320px,40%);background:#0b1825ed;border:1px solid #31566d;border-radius:11px;padding:12px;box-shadow:0 9px 25px #020817b5;backdrop-filter:blur(8px)}
+.egypt-panel h2{font-size:17px;margin:0}.egypt-panel p{font-size:13px;margin:5px 0}.egypt-sites,.egypt-actions{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}.egypt-sites button,.egypt-actions button{padding:6px 8px;font-size:12px}.egypt-sites button[aria-pressed=true]{border-color:#63d5ee;color:#b5f4ff;background:#174052}
+.egypt-attribution{position:absolute;bottom:10px;left:18px;z-index:3;color:#b3c9d6;background:#070e17b0;border-radius:4px;padding:4px 7px;font-size:11px}
+@media(max-width:790px){body.egypt-opening header{height:66px;position:sticky;top:0}body.egypt-opening nav{top:66px}.egypt-map{min-height:0;align-content:start}.egypt-map-frame{width:100%}.egypt-title{top:8px;left:10px}.egypt-title small{display:none}.egypt-panel{position:relative;right:auto;bottom:auto;width:calc(100% - 20px);margin:8px 0 12px}.egypt-attribution{position:static;justify-self:start;margin:2px 10px}.egypt-pin{width:19px;height:19px;font-size:9px}.egypt-navigation span{display:none}}
+/* Full-width framing keeps marker percentages tied to the artwork. */
+.egypt-map{align-content:start}
+.egypt-map-frame{width:100%}
+.egypt-pin{border-color:transparent;background:transparent;box-shadow:none;filter:drop-shadow(0 0 5px #35c8ff) drop-shadow(0 0 10px #0b73b4)}
+.egypt-pin[aria-pressed=true],.egypt-pin:hover{background:transparent;border-color:transparent;box-shadow:none;filter:drop-shadow(0 0 5px #b9f6ff) drop-shadow(0 0 12px #36bfff)}
+.egypt-site-shape{display:inline-block;flex:none;width:13px;height:13px;background:#66ddff;vertical-align:middle}
+.egypt-site-shape[data-shape=diamond]{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.egypt-site-shape[data-shape=square]{clip-path:inset(7% round 1px)}
+.egypt-site-shape[data-shape=triangle]{clip-path:polygon(50% 0,100% 94%,0 94%)}
+.egypt-pin .egypt-site-shape{width:19px;height:19px}
+.egypt-pin[aria-pressed=true] .egypt-site-shape,.egypt-sites button[aria-pressed=true] .egypt-site-shape{background:#d5fbff}
+.egypt-sites button{display:inline-flex;align-items:center;gap:5px}
+@media(max-width:790px){.egypt-pin .egypt-site-shape{width:14px;height:14px}#egypt-pin-1{margin-top:-4px}#egypt-pin-2{margin-top:4px}}
+/* Opening viewport fit. Keep the map and markers in the same coordinate frame. */
+body.egypt-opening{--egypt-header-height:72px;height:100dvh;min-height:0;overflow:hidden}
+body.egypt-opening main{height:calc(100dvh - var(--egypt-header-height));overflow:hidden}
+.egypt-map{height:100%;min-height:0;display:block}
+.egypt-map-frame{width:100%;height:100%;aspect-ratio:auto}
+.egypt-map-frame img{object-fit:fill}
+@media(max-width:790px){
+ body.egypt-opening{--egypt-header-height:66px}
+ .egypt-panel{position:absolute;right:8px;bottom:24px;width:min(320px,calc(100% - 16px));margin:0;padding:8px}
+ .egypt-attribution{position:absolute;bottom:4px;left:8px;margin:0}
+}
+@media(max-height:470px){
+ .egypt-panel{bottom:7px;padding:7px}
+ .egypt-panel p{margin:3px 0}
+ .egypt-sites,.egypt-actions{margin:3px 0}
+ .egypt-actions button,.egypt-sites button{padding:3px 5px}
+}
+/* Left-edge navigation handle on the opening map. */
+body.egypt-opening .egypt-navigation{
+ position:fixed;z-index:30;left:0;top:clamp(calc(var(--egypt-header-height) + 84px),calc(var(--egypt-header-height) + (100dvh - var(--egypt-header-height))*0.45),calc(100dvh - 84px));transform:translateY(-50%);
+ width:33px;min-height:152px;padding:10px 6px;justify-content:center;
+ writing-mode:vertical-rl;text-orientation:mixed;white-space:nowrap;
+ border-radius:0 8px 8px 0;border-left:0;
+ background:#123041;color:#d1f7ff;font-size:12px;letter-spacing:.10em;
+ box-shadow:3px 0 16px #030e19a0;
+}
+body.egypt-opening .egypt-navigation[aria-expanded=true]{left:var(--egypt-nav-width)}
+body.egypt-opening .egypt-navigation:hover{background:#1b4658;border-color:#6ddbea}
+body.egypt-opening .egypt-navigation:focus-visible{outline-offset:-3px}
+@media(max-width:420px){body.egypt-opening{--egypt-nav-width:min(225px,calc(100vw - 38px))}}
+
+.egypt-pin{background:#0d5270;border:1px solid #88e9fe;box-shadow:0 0 9px #45ccef,0 0 17px #2a74bd;filter:none}
+.egypt-pin:hover,.egypt-pin[aria-pressed=true],.egypt-pin:focus-visible{z-index:6;background:#a4f4ff;border-color:#c5fbff;color:#082f40;filter:none;box-shadow:0 0 12px #78eaff}
+/* Offset each label away from the pin cluster and the Cairo map label. */
+.egypt-pin{--callout-angle:310deg;--callout-distance:56px;--callout-color:#adf8ff}
+#egypt-pin-0{--callout-angle:208deg;--callout-distance:66px}
+#egypt-pin-2{--callout-angle:38deg;--callout-distance:52px}
+.egypt-pin-leader{
+ position:absolute;left:50%;top:50%;width:var(--callout-distance);height:2px;
+ transform-origin:left center;transform:rotate(var(--callout-angle));
+ filter:drop-shadow(0 0 3px #1bd8f7) drop-shadow(0 0 5px #27d1f28c);
+ background:linear-gradient(90deg,transparent 12px,var(--callout-color) 12px);
+ pointer-events:none;
+}
+.egypt-pin-leader::after{
+ content:"";position:absolute;right:0;top:50%;width:7px;height:7px;
+ border:solid var(--callout-color);border-width:2px 2px 0 0;
+ transform:translateY(-50%) rotate(45deg);
+}
+.egypt-pin-label{
+ position:absolute;top:calc(50% + sin(var(--callout-angle))*var(--callout-distance));
+ left:calc(50% + cos(var(--callout-angle))*var(--callout-distance) + 4px);
+ transform:translateY(-50%);white-space:nowrap;
+ padding:5px 9px;border:1px solid #75b7cb;border-radius:5px;
+ color:#e2f9ff;background:#0b2637f5;box-shadow:0 3px 9px #02101bb8;
+ font:600 13px/1.2 Geist,system-ui;
+}
+#egypt-pin-0 .egypt-pin-label{
+ left:calc(50% + cos(var(--callout-angle))*var(--callout-distance) - 4px);
+ transform:translate(-100%,-50%);
+}
+.egypt-pin:is(:hover,:focus-visible,[aria-pressed=true]) .egypt-pin-label{
+ color:#fff;border-color:#a1f4ff;background:#154458;
+}
+@media(max-width:560px){
+ .egypt-pin{--callout-distance:40px}
+ #egypt-pin-0{--callout-distance:44px}
+ #egypt-pin-2{--callout-distance:42px}
+ .egypt-pin-label{font-size:11px;padding:4px 6px}
+}
+.egypt-sites .egypt-pin-number{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#235a72;color:#c8f6ff;font-size:10px}
+
+body.egypt-opening{
+ --map-handle-height:152px;
+ --map-handle-midpoint:clamp(calc(var(--egypt-header-height) + 84px),calc(var(--egypt-header-height) + (100dvh - var(--egypt-header-height))*.45),calc(100dvh - 84px));
+}
+body.egypt-opening .egypt-navigation{top:var(--map-handle-midpoint);min-height:var(--map-handle-height)}
+#egypt-regional[hidden],#egypt-regional-panel[hidden]{display:none}
+#egypt-regional{position:fixed;z-index:24;left:0;top:min(calc(var(--map-handle-midpoint) + 84px),calc(100dvh - var(--map-handle-height) - 8px));display:flex;align-items:flex-start}
+#egypt-regional-toggle{
+ min-width:33px;width:33px;height:var(--map-handle-height);padding:4px;
+ writing-mode:vertical-rl;white-space:nowrap;border-radius:0 8px 8px 0;border-left:0;
+ background:#123041;color:#d1f7ff;border-color:#42768c;font-size:11px;
+}
+#egypt-regional-toggle:hover,#egypt-regional-toggle[aria-expanded=true]{background:#1b4658;border-color:#6ddbea}
+#egypt-regional-panel{
+ width:min(290px,calc(100vw - 42px));max-height:var(--map-handle-height);
+ overflow:auto;margin-left:5px;padding:6px 8px 5px;border:1px solid #6194a7;border-radius:9px;
+ background:#0c2333ed;box-shadow:0 7px 20px #0208149c;
+}
+.egypt-regional-heading{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.egypt-regional-heading h2{margin:0;font-size:13px}
+#egypt-regional-close{padding:1px 6px;line-height:1.2}
+#egypt-regional-panel table{min-width:0;table-layout:auto;font-size:11px}
+#egypt-regional-panel :is(th,td){padding:4px;white-space:nowrap;color:inherit;font-size:11px}
+#egypt-regional-panel :is(th,td):not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+#egypt-regional-panel small{font-size:10px}
+header .header-logos{display:flex;align-items:center;gap:clamp(5px,1vw,14px);flex:none}
+header .header-logos img{background:transparent;border-radius:0;width:clamp(29px,4vw,52px)}
+header .header-logos .header-schneider{width:clamp(55px,7vw,106px)}
+header .header-logos .header-aveva{width:clamp(46px,5.7vw,85px)}
+.header-mgm{filter:url(#mgm-logo-ink)}
+.header-schneider{filter:url(#schneider-logo-ink)}
+.header-aveva{filter:url(#aveva-logo-ink)}
+@media(max-width:420px){
+ body.egypt-opening header{gap:7px;padding-inline:8px}
+ body.egypt-opening header strong{font-size:11px;letter-spacing:.04em}
+ body.egypt-opening header small{font-size:9px}
+ body.egypt-opening header .badge{font-size:9px;padding:4px}
+}
+@media(max-height:520px){
+ body.egypt-opening{--map-handle-height:118px;--map-handle-midpoint:calc(var(--egypt-header-height) + 63px)}
+ #egypt-regional{top:calc(var(--map-handle-midpoint) + 64px)}
+ #egypt-regional-toggle{font-size:10px}
+}

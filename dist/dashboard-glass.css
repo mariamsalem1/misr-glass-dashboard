@@ -1,0 +1,168 @@
+:root{
+ --mgm-glass:linear-gradient(148deg,#20394ac4,#0c1a28ed 78%);
+ --mgm-glass-strong:linear-gradient(148deg,#233f52eb,#0b1a28f7 78%);
+ --mgm-glass-edge:#789eb15c;
+ --mgm-glass-shadow:inset 0 1px #dbf5ff1a,0 5px 15px #02091268;
+}
+body:not(.egypt-opening)::before{filter:blur(3px) brightness(.71) saturate(.88)}
+body:not(.egypt-opening)::after{background:linear-gradient(118deg,#060f1a66,#0714213d 62%,#06111c73)}
+body.workspace-top-nav #nav.context-navigation{
+ background:linear-gradient(105deg,#132737f5,#0b1927f7);
+ border-bottom-color:#7dabbe6e;backdrop-filter:blur(8px);box-shadow:0 4px 16px #0208145c;
+}
+body #main :is(.panel,.metric-tile,.pillars,.pillar-chart,.fg-panel,.fg-kpi,.fg-line:not([aria-pressed=true]),.report-workspace,.report-document,.report-viz-kpi,.report-viz-chart,.egypt-panel,.factory-glass,.fac-kpi,.fac-panel,.proc-kpi,.proc-chart,.maint-panel,.wf-panel,.wf-kpi,.wf-banner,.cctv-card,.utility-top,.utility-strip,.utility-kpi:not([aria-pressed=true]),.utility-tile:not([aria-pressed=true]),.utility-detail,.qx-card,.sus-card,.sus-metric,.pack-panel,.pack-kpi,.pack-checks,.cp-card,.cp-kpi){
+ background:var(--mgm-glass);border-color:var(--mgm-glass-edge);box-shadow:var(--mgm-glass-shadow);backdrop-filter:blur(5px);
+}
+body #main :is(.pillar-chart,.report-viz-kpi,.report-viz-chart){backdrop-filter:none}
+body #main :is(.fg-line,.utility-kpi,.utility-tile)[aria-pressed=true]{background:linear-gradient(145deg,#2262779e,#11384ad6);border-color:#73d6e6}
+body #main .cp-kpi{border-top-color:#6ed4e6}
+body #main :is(.factory-workspace,.pack-page,.proc-page,.campaign-page){background:linear-gradient(145deg,#07152225,#0b1d2b45)}
+body #main :is(.utility-chart,.pack-queue,.fac-matrix,.cp-lane,.cp-table,.report-document .table){background-color:#0a1825a8}
+body #main :is(.cctv-image,.factory-model-frame,.proc-art,.fac-floor,.pack-art){isolation:isolate}
+body #main :is(.eyebrow,.fg-kicker,.muted){color:#aac5d7}
+body :is(#flat-drawer,#detail){background:var(--mgm-glass-strong);border-color:var(--mgm-glass-edge);backdrop-filter:blur(10px)}
+body :is(button,select,input,a,summary):focus-visible{outline:2px solid #85e3ed;outline-offset:2px}
+.planning-basis{margin-top:10px;color:#caddE9}.planning-basis li{margin:5px 0}.planning-basis a,.sop-reference a{color:#9aeafa}
+@media(prefers-reduced-transparency:reduce){
+ :root{--mgm-glass:#112736;--mgm-glass-strong:#10202d}
+ body #main :is(.panel,.metric-tile,.pillars,.pillar-chart,.fg-panel,.fg-kpi,.report-document,.factory-glass,.fac-panel,.proc-chart,.maint-panel,.wf-panel,.utility-detail,.qx-card,.sus-card,.pack-panel,.cp-card){backdrop-filter:none}
+}
+
+/* Separate chart surfaces, readings and active controls from the terrain. */
+:root{
+ --mgm-reading:#edfbff;
+ --mgm-label:#c2d7e3;
+ --mgm-accent:#76e7f0;
+ --mgm-plot:linear-gradient(160deg,#0b1925be,#091523f0);
+}
+body.workspace-top-nav #nav.context-navigation button[aria-current="page"]{
+ color:#dcfbff;
+ border-color:#5da7b8;
+ background:linear-gradient(170deg,#1b4354,#142d3e);
+ box-shadow:inset 0 -2px var(--mgm-accent);
+}
+body:not(.egypt-opening) #main :is(.fg-head,.qx-head,.sus-head,.wf-heading,.ops-focus-title,.cctv-head) h1{
+ color:var(--mgm-reading);
+ font-weight:650;
+ letter-spacing:-.04em;
+}
+body:not(.egypt-opening) #main :is(.fg-kicker,.eyebrow){
+ font-size:10px;
+ letter-spacing:.1em;
+ font-weight:550;
+}
+body #main :is(.fg-kpi,.cp-kpi,.fac-kpi,.proc-kpi,.pack-kpi,.utility-kpi,.sus-metric,.wf-kpi,.ops-focus-kpi,.report-viz-kpi,.metric-tile){
+ font-variant-numeric:tabular-nums;
+}
+body #main :is(.fg-kpi,.cp-kpi,.fac-kpi,.proc-kpi,.utility-kpi,.sus-metric,.wf-kpi,.ops-focus-kpi,.report-viz-kpi)>span,
+body #main :is(.fg-kpi,.utility-kpi,.sus-metric,.wf-kpi,.ops-focus-kpi,.report-viz-kpi) small{
+ color:var(--mgm-label);
+}
+body #main :is(.fg-kpi,.cp-kpi,.fac-kpi,.proc-kpi,.utility-kpi,.sus-metric,.wf-kpi,.ops-focus-kpi,.report-viz-kpi) strong{
+ font-weight:650;
+ letter-spacing:-.028em;
+ line-height:1.15;
+}
+body #main :is(.fg-kpi,.utility-kpi,.sus-metric,.wf-kpi,.ops-focus-kpi,.report-viz-kpi)[aria-pressed=false] strong,
+body #main :is(.fg-kpi,.sus-metric,.wf-kpi,.report-viz-kpi) strong{color:var(--mgm-reading)}
+body #main :is(.fg-kpi,.utility-kpi,.sus-metric,.wf-kpi,.report-viz-kpi):first-child{
+ border-color:#5aa3b480;
+ background:radial-gradient(ellipse at 0 0,#28515c83,transparent 72%),var(--mgm-glass);
+}
+body #main :is(.fg-kpi,.sus-metric,.wf-kpi,.cp-kpi,.report-viz-kpi) strong{font-size:clamp(19px,2.05vw,29px)}
+body #main :is(.qx-card-head,.sus-card-head,.ops-panel-head,.fg-section-head) h2{font-weight:620}
+body #main :is(.utility-chart,.qx-chart,.sus-card canvas,.fg-panel canvas,.report-viz-track){
+ background:var(--mgm-plot);
+ border-radius:6px;
+}
+body #main :is(.qx-card,.sus-card,.fg-panel,.utility-detail) :is(.qx-tip,.sus-tip,.utility-tip,.fg-sub){color:var(--mgm-label)}
+body #main :is(.qx-card-head,.sus-card-head) button,
+body #main :is(.utility-heading,.fg-section-head) button:not([aria-pressed=true]){
+ background:#0f2435;
+ border-color:#597a8e;
+ color:#d5ebf5;
+}
+body #main :is(.qx-card-head,.sus-card-head,.utility-heading,.fg-section-head) button:hover:not([aria-pressed=true]){
+ background:#1c3c4b;
+ border-color:#6caabb;
+ color:#edfdff;
+}
+body #main :is(.qx-card:has(#qx-chart-quality),.sus-card:has(#sus-chart-energy)){
+ background:radial-gradient(ellipse at 5% 0,#245164a3,transparent 76%),var(--mgm-glass-strong);
+ border-color:#77c6d68c;
+}
+body #main .qx-card:has(#qx-chart-quality) .qx-ring span{font-size:clamp(19px,2vw,32px);background:#112938}
+body #main .qx-card:has(#qx-chart-quality) .qx-ring{width:clamp(94px,11vw,136px)}
+body #main .qx-card:has(#qx-chart-quality) .qx-chart{height:clamp(108px,10vw,144px)}
+body #main .qx-value{color:var(--mgm-reading);font-weight:620;letter-spacing:-.02em}
+body #main :is(.qx-grid,.sus-grid){gap:10px}
+@media(min-width:1120px){
+ .qx-page .qx-grid{grid-template-columns:repeat(8,minmax(0,1fr))}
+ .qx-grid .qx-card{grid-column:span 2}
+ .qx-grid .qx-card:has(#qx-chart-quality),.qx-grid .qx-wide{grid-column:span 3}
+ .sus-grid .sus-card:has(#sus-chart-energy){grid-column:span 2}
+}
+@media (min-width:561px) and (max-width:1119px){
+ .qx-page .qx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:440px){
+ body #main .qx-card:has(#qx-chart-quality) .qx-ring{width:86px}
+ body #main .qx-card:has(#qx-chart-quality) .qx-ring span{font-size:17px}
+ body #main .qx-card:has(#qx-chart-quality) .qx-ring small{font-size:8px}
+}
+@media(prefers-reduced-transparency:reduce){
+ :root{--mgm-plot:#0b1a27;--mgm-glass:#122738;--mgm-glass-strong:#162e40}
+ body #main :is(.qx-card:has(#qx-chart-quality),.sus-card:has(#sus-chart-energy)){background:#162e40}
+}
+body #main .qx-ratings{
+ grid-template-columns:repeat(7,minmax(58px,1fr));
+ overflow-x:auto;
+ scrollbar-color:#54778c transparent;
+ scrollbar-width:thin;
+ padding:2px 2px 4px;
+}
+body #main .qx-ratings button>span{font-size:11px;overflow-wrap:normal;hyphens:auto}
+@media(max-width:560px){
+ body #main .qx-ratings{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+/* Highlight card surfaces without shifting the surrounding dashboard. */
+body #main :is(
+ .panel,.metric-tile,.pillars,.pillar-chart,.fg-panel,.fg-kpi,.fg-line,
+ .report-document,.report-viz-kpi,.report-viz-chart,.egypt-panel,.factory-glass,
+ .fc-panel,.fc-status,.fc-art,.fac-kpi,.fac-panel,.proc-kpi,.proc-chart,
+ .maint-panel,.maint-kpis>div,.maint-readings>div,.maint-register button,
+ .wf-panel,.wf-kpi,.wf-banner,.wf-engagement>div,.cctv-card,
+ .utility-top,.utility-strip,.utility-kpi,.utility-tile,.utility-detail,
+ .qx-card,.qx-ratings>button,.qx-tiles>button,.sus-card,.sus-metric,
+ .pack-panel,.pack-kpi,.pack-checks,.cp-card,.cp-kpi,
+ .ops-panel,.ops-focus-kpi,.supply-panel,.supply-stage,.supply-stock-grid>button
+){
+ transition:box-shadow 150ms ease-out,outline-color 150ms ease-out;
+
+ &:is(:focus-visible,:has(:focus-visible)){
+  outline:2px solid var(--u-color,#9cf5ff);
+  outline-offset:-2px;
+ }
+
+ @media(hover:hover) and (pointer:fine){
+  &:hover:not(:has(:focus-visible)){
+   outline:1px solid var(--u-color,#82e4ef);
+   outline-offset:-1px;
+   box-shadow:inset 0 0 16px #80edff20,0 0 14px #40c5e43d,var(--mgm-glass-shadow);
+  }
+ }
+
+ &:is(button,a):active{
+  box-shadow:inset 0 0 16px #8deeff50;
+ }
+
+ @media(prefers-reduced-motion:reduce){
+  transition:none;
+ }
+}
+#dashboard-chart-hover{
+ position:fixed;z-index:80;max-width:min(310px,calc(100vw - 16px));pointer-events:none;
+ padding:7px 10px;border:1px solid #69cadc;border-radius:7px;
+ background:#0b2233;color:#e7faff;box-shadow:0 7px 18px #020910b3;
+ font-size:12px;line-height:1.35;font-variant-numeric:tabular-nums;
+}

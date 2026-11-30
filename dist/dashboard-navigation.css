@@ -1,0 +1,26 @@
+.egypt-map[data-factory-journey] .egypt-pin[aria-pressed=true]{
+ z-index:7;
+ box-shadow:0 0 0 3px #55d9ff55,0 0 20px #78eaff;
+}
+.egypt-map[data-factory-journey] .egypt-pin[aria-pressed=true]::after{display:block}
+.egypt-map[data-factory-journey] .egypt-pin:not([aria-pressed=true]){
+ opacity:.42;
+ transition:opacity 160ms ease-out;
+}
+html[data-dashboard-transition="factory"]::view-transition-old(root){
+ animation:dashboard-map-out 240ms ease-in both;
+}
+html[data-dashboard-transition="factory"]::view-transition-new(root){
+ animation:dashboard-factory-in 300ms cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes dashboard-map-out{
+ to{opacity:0;transform:translateY(-10px) scale(1.015)}
+}
+@keyframes dashboard-factory-in{
+ from{opacity:0;transform:translateY(22px) scale(.99)}
+ to{opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .egypt-map[data-factory-journey] .egypt-pin{transition:none}
+ html[data-dashboard-transition]::view-transition-old(root),html[data-dashboard-transition]::view-transition-new(root){animation:none!important}
+}
