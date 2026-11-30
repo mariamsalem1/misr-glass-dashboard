@@ -9,6 +9,7 @@ let dashboardRouting=false,dashboardPageAnimation=null,dashboardMapTransition=nu
 function dashboardUrl(){
  const url=new URL(location.href),params=new URLSearchParams();
  params.set('site',dashboardSiteSlugs[site]);
+ if(page===11&&packView==='dispatching')params.set('view','dispatching');
  if(opsContext.scope==='all')params.set('scope','all');
  if(opsContext.period)params.set('period',String(opsContext.period));
  url.hash=dashboardRoutes[page]+'?'+params.toString();
@@ -17,7 +18,7 @@ function dashboardUrl(){
 function dashboardReadRoute(){
  const [slug,query]=location.hash.slice(1).split('?');
  const index=dashboardRoutes.indexOf(slug),params=new URLSearchParams(query);
- return {index:index<0?0:index,site:dashboardSiteSlugs.indexOf(params.get('site')),all:params.get('scope')==='all',period:['1','2'].includes(params.get('period'))?Number(params.get('period')):0};
+ return {index:index<0?0:index,site:dashboardSiteSlugs.indexOf(params.get('site')),all:params.get('scope')==='all',packView:params.get('view')==='dispatching'?'dispatching':'packaging',period:['1','2'].includes(params.get('period'))?Number(params.get('period')):0};
 }
 function dashboardRecordScroll(){
  dashboardScroll.set(dashboardEntry,{windowY:window.scrollY,mainY:$('main').scrollTop});
@@ -66,6 +67,7 @@ function dashboardApply(index,options={}){
    if(options.route.site>=0)opsSetScope(String(options.route.site));
    if(options.route.all)opsSetScope('all');
    opsContext.period=options.route.period;
+   if(index===11)packView=options.route.packView;
   }
   page=index;
   if(options.restore)opsAlignPage();
