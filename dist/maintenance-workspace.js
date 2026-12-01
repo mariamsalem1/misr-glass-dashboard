@@ -60,6 +60,11 @@ function maintenancePaint(){
  x.setLineDash([4,3]);x.strokeStyle='#eeb778';x.beginPath();x.moveTo(a,py(p.limit));x.lineTo(b,py(p.limit));x.stroke();x.setLineDash([]);
  x.strokeStyle='#82e2d6';x.lineWidth=2;x.beginPath();p.samples.forEach((v,i)=>i?x.lineTo(px(i),py(v)):x.moveTo(px(i),py(v)));x.stroke();
  x.textAlign='center';p.samples.forEach((v,i)=>{x.fillStyle='#a1f5e1';x.beginPath();x.arc(px(i),py(v),2.7,0,Math.PI*2);x.fill();x.fillText('P'+(i+1),px(i),h-4)});
+ c.onpointermove=e=>{
+  const i=Math.max(0,Math.min(p.samples.length-1,Math.round((e.offsetX-a)*(p.samples.length-1)/(b-a))));
+  chartHoverShow(e,'P'+(i+1)+' · '+chartReading(p.samples[i],p.unit)+' · Limit '+chartReading(p.limit,p.unit));
+ };
+ c.onpointerleave=chartHoverHide;
 }
 const maintenanceBeforeRender=render;
 render=function(){

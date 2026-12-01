@@ -19,8 +19,8 @@ function opsTag(label,tone){return '<span class="ops-chip" data-tone="'+tone+'">
 function opsTable(head,rows){
  return '<div class="ops-focus-table"><table><thead><tr>'+head.map(x=>'<th scope="col">'+flatSafe(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
-function opsBars(rows,legend,handler,max=Math.max(1,...rows.map(r=>r[1].reduce((a,b)=>a+b,0)))){
- return '<div class="ops-bars">'+rows.map(([label,values,total],i)=>'<button onclick="'+handler+'('+i+')"><span>'+flatSafe(label)+'</span><span class="ops-track" aria-hidden="true">'+values.map((v,j)=>'<i style="width:'+100*v/max+'%;--ops-fill:'+opsChartPalette[j]+'"></i>').join('')+'</span><b>'+flatSafe(total)+'</b></button>').join('')+'</div><div class="ops-legend">'+legend.map((n,i)=>'<span><i style="--ops-fill:'+opsChartPalette[i]+'"></i>'+n+'</span>').join('')+'</div>';
+function opsBars(rows,legend,handler,max=Math.max(1,...rows.map(r=>r[1].reduce((a,b)=>a+b,0))),unit='Events'){
+ return '<div class="ops-bars">'+rows.map(([label,values,total],i)=>'<button onclick="'+handler+'('+i+')"><span>'+flatSafe(label)+'</span><span class="ops-track" aria-hidden="true">'+values.map((v,j)=>'<i data-chart-reading="'+flatSafe(label+' · '+legend[j]+' '+chartReading(v,unit))+'" style="width:'+100*v/max+'%;--ops-fill:'+opsChartPalette[j]+'"></i>').join('')+'</span><b>'+flatSafe(total)+'</b></button>').join('')+'</div><div class="ops-legend">'+legend.map((n,i)=>'<span><i style="--ops-fill:'+opsChartPalette[i]+'"></i>'+n+'</span>').join('')+'</div>';
 }
 function accessRecords(){
  const log=[['09:42','Staff entrance','Credential accepted','Granted'],['09:18','Dispatch gate','Visitor checked in','Visitor'],['08:56','Service entrance','Door held open','Alert'],['08:40','Workshop entrance','Credential accepted','Granted'],['08:16','Packing gate','Credential denied','Denied'],['07:51','Staff entrance','Credential accepted','Granted'],['07:31','Dispatch gate','Visitor checked in','Visitor'],['07:12','Workshop entrance','Credential accepted','Granted']];
@@ -69,7 +69,7 @@ function opsSupplyView(){
  const stock=supplyStock(),orders=supplyDemand(),coverage=stock.filter(([,days,target])=>days<target).length;
  const qty=orders.reduce((n,o)=>n+o.q,0),risk=orders.filter(o=>o.status!=='Feasible').length;
  const control='<label>Demand mode <select id="ops-supply-mode" onchange="supplyModeChange(this.value)">'+[['all','All demand'],['Make to order','Make to order'],['Make to stock','Make to stock']].map(([v,n])=>'<option value="'+v+'" '+(supplyMode===v?'selected':'')+'>'+n+'</option>').join('')+'</select></label>';
- const bars=opsBars(stock.map(([n,days,target])=>[n,[Math.min(days,target),Math.max(0,days-target)],days+' / '+target+' days']),['Coverage to target','Above target'],'supplyDetail');
+ const bars=opsBars(stock.map(([n,days,target])=>[n,[Math.min(days,target),Math.max(0,days-target)],days+' / '+target+' days']),['Coverage to target','Above target'],'supplyDetail',undefined,'Days');
  const suppliers=opsTable(['Material','Acceptance','Coverage state'],stock.map(([n,days,t,p],i)=>['<button onclick="supplyDetail('+i+')">'+n+'</button>',p+'%',opsTag(days<t?'Below target':'At or above target',days<t?'warn':'good')]));
  const demand=orders.length?opsTable(['Work order','Demand mode','Requested','Due / run','Status'],orders.map(o=>['<button onclick="supplyWorkOrder('+o.id+')">WO-'+o.id+'</button>',flatSafe(o.m),opsN(o.q)+' m²',o.d+' / '+(o.day??'—'),opsTag(o.status,o.status==='Feasible'?'good':'warn')])):'<p class="fg-sub">No work orders match this site and demand filter.</p>';
  return opsNewHead('Supply Chain','COORDINATION / MATERIAL AND ORDER FLOW',control)+opsNewKpis([['Demand in scope',opsN(qty)+' m²','Requested glass area'],['Work orders',orders.length,'Current planning scenario'],['Schedule exceptions',risk,'Late or unscheduled',risk],['Materials below target',coverage,'Sample coverage limits',coverage]])+'<div class="ops-focus-grid">'+opsPanel('Raw material coverage',bars)+opsPanel('Supplier acceptance',suppliers)+'</div>'+opsPanel('Customer commitments',demand);
@@ -79,13 +79,20 @@ function opsFacilityView(){
  const hot=facilityZoneMode==='Temperature',ready=site===1?11:12;
  const controls='<label>Zone readings <select id="ops-facility-mode" onchange="facilityZoneModeChange(this.value)"><option '+(hot?'selected':'')+'>Temperature</option><option '+(!hot?'selected':'')+'>Humidity</option></select></label>';
  const zones='<div class="ops-zones">'+facilityZones.map((n,i)=>{const v=(hot?facilityTemperatures:facilityHumidity)[i]+(site-1)*2;const accent=hot?(i===1?'#69372c':i===2?'#634826':'#1b5866'):'#264b7c';return '<button style="--ops-zone:'+accent+'" onclick="facilityZone('+i+')"><small>'+n+'</small><strong>'+v+(hot?' °C':'% RH')+'</strong><small>Inspect zone</small></button>'}).join('')+'</div>';
- const runtime=opsBars(facilityZones.map((n,i)=>{const v=facilityRuntime[i]+site-1;return [n,[v,100-v],v+'%']}),['Running','Standby'],'facilityZone',100);
+ const runtime=opsBars(facilityZones.map((n,i)=>{const v=facilityRuntime[i]+site-1;return [n,[v,100-v],v+'%']}),['Running','Standby'],'facilityZone',100,'%');
  const alerts='<div class="ops-event-list">'+facilityAlerts.flatMap(([level,name,time,active],i)=>active?['<button onclick="facilityAlert('+i+')"><span><strong>'+flatSafe(name)+'</strong><small>'+time+'</small></span>'+opsTag(level,level==='High'?'high':'warn')+'</button>']:[]).join('')+'</div>';
- return opsNewHead('Facility','PLANT OPERATIONS / ENVIRONMENT',controls)+opsNewKpis([['Ventilation available',ready+' / 12','Sample equipment'],['Hot zones',2,'Above sample target',true],['Baghouse ΔP',facilityPressure[site].toFixed(2)+' kPa','High demo limit 1.80 kPa'],['Open inspections',3,'Sample work items']])+opsPanel('Zone conditions',zones,'<button onclick="facilityInspect()">Inspections</button>')+'<div class="ops-focus-grid">'+opsPanel('Ventilation runtime',runtime,'<button onclick="facilityFan()">Fan &amp; louver faceplate</button>')+opsPanel('Active facility alerts',alerts,'<button onclick="facilityPressureTable()">Baghouse readings</button>')+'</div>';
+
+ const pressure='<div class="ops-pressure-chart"><canvas id="facility-pressure" role="img" aria-label="Baghouse differential pressure samples"></canvas><small class="fac-tip" id="fac-tip" role="status">Measured · Warning 1.60 · High 1.80 kPa</small></div>';
+ const devices=opsTable(['Equipment','State','Feedback','Mode'],facilityFans.map(([name,status,value,mode],i)=>[
+  '<button onclick="facilityFan('+i+')">'+flatSafe(name)+'</button>',flatSafe(status),flatSafe(value),flatSafe(mode)
+ ]));
+
+ return opsNewHead('Facility','PLANT OPERATIONS / ENVIRONMENT',controls)+opsNewKpis([['Ventilation available',ready+' / 12','Sample equipment'],['Hot zones',2,'Above sample target',true],['Baghouse ΔP',facilityPressure[site].toFixed(2)+' kPa','High demo limit 1.80 kPa'],['Open inspections',3,'Sample work items']])+opsPanel('Zone conditions',zones,'<button onclick="facilityInspect()">Inspections</button>')+'<div class="ops-focus-grid">'+opsPanel('Ventilation runtime',runtime,'<button onclick="facilityFan()">Fan &amp; louver faceplate</button>')+opsPanel('Active facility alerts',alerts)+'</div><div class="ops-focus-grid">'+opsPanel('Baghouse Pressure Trend',pressure,'<button onclick="facilityPressureTable()">View Data</button>')+opsPanel('Ventilation Equipment',devices)+'</div>';
 }
 function opsNewMount(){
  const root=$('ops-focus-page');if(!root)return;
  root.innerHTML=page===5?opsAccessView():page===9?opsFacilityView():opsSupplyView();
+ if(page===9)requestAnimationFrame(facilityPaint);
 }
 const opsWorkspacePreviousRender=render;
 render=function(){

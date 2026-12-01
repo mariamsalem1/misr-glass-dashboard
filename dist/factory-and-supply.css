@@ -33,3 +33,9 @@
 }
 
 .fc-art[data-site="0"] .fc-hall-pin{--fc-leader-length:18cqw}.fc-art[data-site="2"] .fc-utility-pin{--fc-leader-length:18cqw;--fc-leader-angle:108deg}
+.hq-center{grid-template-rows:auto minmax(0,1fr) auto}
+.hq-bars{display:grid;gap:12px;padding-block:8px}
+.hq-bars>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px;font-size:12px}
+.hq-bars strong{color:#aff4f8;font-variant-numeric:tabular-nums}
+.hq-bars i{grid-column:1/-1;height:7px;border-radius:5px;background:linear-gradient(90deg,#59d8ec var(--hq-fill),#294758 var(--hq-fill))}
+.fc-art[data-site="2"] .fc-utility-pin{white-space:normal;max-width:24%;line-height:1.1}

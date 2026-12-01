@@ -86,13 +86,17 @@ function packDrawDepartures(){
  canvas.onpointerleave=chartHoverHide;
 }
 
+function packSlotTime(hours){
+ const minutes=480+Math.round(hours*60);
+ return String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
+}
 function packSchedule(jobs){
  const slots=packDockSlots.map(slot=>{
   const load=jobs[slot.job];
   const name=load?load.id:'Open';
   const control=load?'id="timeline-pack-job-'+slot.job+'" aria-pressed="'+(packSelection===slot.job)+'" onclick="packJob('+slot.job+',\'timeline\')"':'onclick="packTimelineInfo()"';
   return '<span class="pack-dock-label">'+slot.dock+'</span><div class="pack-track">'+
-   '<button '+control+' data-status="'+(load?.state??'Open')+'" aria-label="'+slot.dock+' · '+name+'" style="left:'+slot.from/8*100+'%;width:'+(slot.to-slot.from)/8*100+'%">'+name+'</button></div>';
+   '<button '+control+' data-status="'+(load?.state??'Open')+'" data-chart-reading="'+slot.dock+' · '+name+' · '+packSlotTime(slot.from)+'–'+packSlotTime(slot.to)+'" aria-label="'+slot.dock+' · '+name+'" style="left:'+slot.from/8*100+'%;width:'+(slot.to-slot.from)/8*100+'%">'+name+'</button></div>';
  }).join('');
  return '<section class="pack-panel pack-schedule"><h2><span aria-hidden="true">▦</span> Dock Schedule</h2><div class="pack-timeline"><div class="pack-dock-grid"><span></span><div class="pack-clock">'+
   packHours.filter((_,i)=>i%2===0).map(time=>'<span>'+time+'</span>').join('')+
@@ -137,7 +141,7 @@ function packProductionView(sample,jobs,job,staging){
  ).join('')+'</section>';
  const peak=Math.max(1,...sample.pallets);
  const chart='<section class="pack-panel pack-production-chart"><h2>Pallet Output By Line</h2><small>Flat-Glass Packs · Pallets This Shift</small><div>'+
-  sample.pallets.map((count,i)=>'<button onclick="packPallet('+i+')" aria-label="'+flatSafe(flatConfig[i].name)+' · '+count+' Pallets"><span>'+flatSafe(flatConfig[i].name)+'</span><span class="pack-output-track" aria-hidden="true"><i style="width:'+count/peak*100+'%"></i></span><strong>'+count+'</strong></button>').join('')+
+  sample.pallets.map((count,i)=>'<button data-chart-reading="'+flatSafe(flatConfig[i].name+' · '+count+' Pallets')+'" onclick="packPallet('+i+')" aria-label="'+flatSafe(flatConfig[i].name)+' · '+count+' Pallets"><span>'+flatSafe(flatConfig[i].name)+'</span><span class="pack-output-track" aria-hidden="true"><i style="width:'+count/peak*100+'%"></i></span><strong>'+count+'</strong></button>').join('')+
   '</div></section>';
  const art='<figure class="pack-panel pack-staging-view"><figcaption><h2>'+flatSafe(sites[site][0])+' · Staging Area</h2></figcaption><div role="img" aria-label="Illustrative flat-glass packs secured on A-frames"></div></figure>';
  const loads='<section class="pack-panel pack-ready-loads"><h2>Shipment Readiness</h2><div>'+jobs.map((load,i)=>
@@ -154,11 +158,11 @@ function packMount(){
   '<span class="pack-simulation"><span aria-hidden="true">▶</span> Simulation</span><div class="pack-switches" aria-label="Dispatch Site"><span>Site</span>'+sites.map((entry,i)=>'<button id="pack-site-'+i+'" aria-pressed="'+(site===i)+'" onclick="packSetSite('+i+')">'+flatSafe(entry[0])+'</button>').join('')+'</div></div>';
  const metrics=[['Due This Shift',sample.due,'▣'],['Departed',packDeparted[site],'→'],['Open Docks',sample.open,'▥'],['Release Holds',jobs.filter(load=>load.state==='Docs hold').length,'▤']];
  const kpis='<div class="pack-kpis pack-panel">'+metrics.map(([name,value,icon],i)=>'<div class="pack-kpi-item" data-warn="'+(i===3&&value>0)+'"><i aria-hidden="true">'+icon+'</i><span>'+name+'</span><strong>'+value+'</strong></div>').join('')+'</div>';
- const staging='<section class="pack-panel pack-occupancy"><h2><span aria-hidden="true">▱</span> Staging Occupancy</h2><div class="pack-occupancy-list">'+packStaging[site].map((percent,i)=>'<div><span>S'+(i+1)+'</span><meter min="0" max="100" value="'+percent+'" aria-label="Staging Zone '+(i+1)+' Occupancy"></meter><strong>'+percent+'%</strong></div>').join('')+'</div></section>';
+ const staging='<section class="pack-panel pack-occupancy"><h2><span aria-hidden="true">▱</span> Staging Occupancy</h2><div class="pack-occupancy-list">'+packStaging[site].map((percent,i)=>'<div data-chart-reading="Staging Zone '+(i+1)+' · '+percent+'% Occupied"><span>S'+(i+1)+'</span><meter min="0" max="100" value="'+percent+'" aria-label="Staging Zone '+(i+1)+' Occupancy"></meter><strong>'+percent+'%</strong></div>').join('')+'</div></section>';
  const departures='<section class="pack-panel pack-departures"><div class="pack-departure-head"><h2><span aria-hidden="true">▥</span> Cumulative Departures</h2><button onclick="packDepartureDetails()">View Data</button></div><div class="pack-departure-body">'+
   '<canvas id="pack-departure-chart" role="img" aria-label="Cumulative planned and measured departures by hour"></canvas>'+
   '<div class="pack-series"><span>Planned Departures</span><span>Measured Departures</span></div></div></section>';
- const pallet='<details class="pack-panel pack-pallet"><summary>Pallet Output By Line · '+sample.pallets.reduce((a,b)=>a+b,0)+' Pallets</summary><div>'+sample.pallets.map((count,i)=>'<button onclick="packPallet('+i+')">'+flatSafe(flatConfig[i].name)+' · '+count+' Pallets</button>').join('')+'</div></details>';
+ const pallet='<details class="pack-panel pack-pallet"><summary>Pallet Output By Line · '+sample.pallets.reduce((a,b)=>a+b,0)+' Pallets</summary><div>'+sample.pallets.map((count,i)=>'<button data-chart-reading="'+flatSafe(flatConfig[i].name+' · '+count+' Pallets')+'" onclick="packPallet('+i+')">'+flatSafe(flatConfig[i].name)+' · '+count+' Pallets</button>').join('')+'</div></details>';
  root.innerHTML=heading+packSubnav();
  if(packView==='packaging'){
   root.insertAdjacentHTML('beforeend',packProductionView(sample,jobs,job,staging));

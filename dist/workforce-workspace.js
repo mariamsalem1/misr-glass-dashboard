@@ -74,8 +74,8 @@ function wfPaint(){
   });
   x.textAlign='center';x.fillStyle='#bed4e4';
   labels.forEach((l,i)=>{if(labels.length<=7||w>340||i%2===0)x.fillText(dashboardTitleCase(l.length>15?l.slice(0,13)+'…':l),cx(i),h-6,Math.max(9,step-2))});
-  c.onpointermove=e=>{const i=Math.max(0,Math.min(labels.length-1,Math.floor((e.offsetX-left)/step)));$(id+'-tip').textContent=labels[i]+' · '+series.map(([n,v])=>n+' '+v[i]+'%').join(' · ')};
-  c.onpointerleave=()=>{$(id+'-tip').textContent=''};
+  c.onpointermove=e=>{const i=Math.max(0,Math.min(labels.length-1,Math.floor((e.offsetX-left)/step)));const reading=labels[i]+' · '+series.map(([n,v])=>n+' '+v[i]+'%').join(' · ');$(id+'-tip').textContent=reading;chartHoverShow(e,reading)};
+  c.onpointerleave=()=>{$(id+'-tip').textContent='';chartHoverHide()};
  });
 }
 function wfMount(){

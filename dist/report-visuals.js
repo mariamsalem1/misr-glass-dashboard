@@ -33,8 +33,8 @@ function rvChart(title,rows,unit,digits=0,ring=false){
  const total=rvSum(rows.map(r=>r[1])),max=Math.max(1,...rows.map(r=>r[1]));
  let start=0;
  const stops=rows.flatMap((r,i)=>{if(!r[1]||!total)return [];const from=start;start+=100*r[1]/total;return [reportVisualColors[i%reportVisualColors.length]+' '+from+'% '+start+'%']});
- const donut=ring&&total?'<div class="report-viz-ring" aria-hidden="true" style="--rv-ring:conic-gradient('+stops.join(',')+')"><span>'+rvNum(total,digits)+'</span></div>':'';
- const bars=rows.map(([label,v],i)=>'<div class="report-viz-row"><span>'+rvEscape(label)+'</span><span class="report-viz-track" aria-hidden="true"><i style="--rv-series:'+reportVisualColors[i%reportVisualColors.length]+';width:'+100*v/max+'%"></i></span><strong>'+rvNum(v,digits)+' '+rvEscape(unit)+'</strong></div>').join('');
+ const donut=ring&&total?'<div class="report-viz-ring" data-chart-segments="'+encodeURIComponent(JSON.stringify(rows.map(([label,value])=>[value,label+' · '+chartReading(value,unit)])))+'" aria-hidden="true" style="--rv-ring:conic-gradient('+stops.join(',')+')"><span>'+rvNum(total,digits)+'</span></div>':'';
+ const bars=rows.map(([label,v],i)=>'<div class="report-viz-row" data-chart-reading="'+rvEscape(label+' · '+chartReading(v,unit))+'"><span>'+rvEscape(label)+'</span><span class="report-viz-track" aria-hidden="true"><i style="--rv-series:'+reportVisualColors[i%reportVisualColors.length]+';width:'+100*v/max+'%"></i></span><strong>'+rvNum(v,digits)+' '+rvEscape(unit)+'</strong></div>').join('');
  return '<figure class="report-viz-chart"><figcaption>'+rvEscape(title)+'</figcaption>'+donut+bars+'</figure>';
 }
 function reportVisuals(report){

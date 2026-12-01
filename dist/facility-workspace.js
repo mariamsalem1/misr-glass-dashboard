@@ -46,7 +46,7 @@ function facilityChange(field,value){
 }
 function facilityBars(){
  const values=facilityRuntime.map(x=>x+site-1-(facilityRuntimeRange===8?2:0));
- return values.map((v,i)=>'<button onclick="facilityZone('+i+')"><span>'+facilityZones[i]+'</span><span class="fac-bar" aria-hidden="true"><i style="width:'+v+'%"></i></span><b>'+v+'%</b></button>').join('');
+ return values.map((v,i)=>'<button data-chart-reading="'+flatSafe(facilityZones[i]+' · '+v+'% Running · '+(100-v)+'% Standby')+'" onclick="facilityZone('+i+')"><span>'+facilityZones[i]+'</span><span class="fac-bar" aria-hidden="true"><i style="width:'+v+'%"></i></span><b>'+v+'%</b></button>').join('');
 }
 function facilityPressureSamples(){
  const last=facilityPressure[site];
@@ -68,8 +68,8 @@ function facilityPaint(){
  trace();ctx.lineTo(r,b);ctx.lineTo(l,b);ctx.closePath();ctx.fillStyle='#17c6d42c';ctx.fill();
  trace();ctx.strokeStyle='#47edf2';ctx.lineWidth=2;ctx.stroke();
  ctx.textAlign='center';ctx.fillStyle='#bfd7e0';for(let i=0;i<values.length;i+=Math.max(1,Math.floor(values.length/5)))ctx.fillText('P'+(i+1),x(i),h-4);
- c.onpointermove=e=>{const i=Math.max(0,Math.min(values.length-1,Math.round((e.offsetX-l)*(values.length-1)/(r-l))));$('fac-tip').textContent='P'+(i+1)+' · '+values[i].toFixed(2)+' kPa'};
- c.onpointerleave=()=>{$('fac-tip').textContent='Measured · Warning 1.60 · High 1.80 kPa'};
+ c.onpointermove=e=>{const i=Math.max(0,Math.min(values.length-1,Math.round((e.offsetX-l)*(values.length-1)/(r-l))));const reading='P'+(i+1)+' · '+values[i].toFixed(2)+' kPa';$('fac-tip').textContent=reading;chartHoverShow(e,reading)};
+ c.onpointerleave=()=>{$('fac-tip').textContent='Measured · Warning 1.60 · High 1.80 kPa';chartHoverHide()};
  c.onclick=facilityPressureTable;
 }
 function facilityMount(){
@@ -86,7 +86,7 @@ function facilityMount(){
  const matrix='<section class="fac-panel '+(facilityMiddle===1?'fac-mobile-show':'')+'"><div class="fac-panel-head"><h2>Fan &amp; louver matrix</h2></div><div class="fac-main-content"><table class="fac-matrix"><thead><tr><th>Equipment</th><th>State</th><th>Feedback</th><th>Mode</th></tr></thead><tbody>'+facilityFans.map(([name,state,value,mode],i)=>'<tr><td><button onclick="facilityFan('+i+')">'+name+'</button></td><td class="'+(i===3?'fac-warn':'fac-good')+'">● '+state+'</td><td>'+value+'</td><td>'+mode+'</td></tr>').join('')+'</tbody></table><div class="fac-actions"><button onclick="facilityFan()">Open faceplate</button></div></div></section>';
  const pressure='<section class="fac-panel '+(facilityBottom===0?'fac-mobile-show':'')+'"><div class="fac-panel-head"><h2>Baghouse differential pressure</h2>'+control('pressure',[[8,'Last 8 hours'],[24,'Last 24 hours']],facilityPressureRange,'Pressure time range')+'<button onclick="facilityPressureTable()">View data</button></div><div class="fac-time"><canvas id="facility-pressure" aria-hidden="true"></canvas><p class="fac-tip" id="fac-tip" role="status">Measured · Warning 1.60 · High 1.80 kPa</p></div></section>';
  const runtime='<section class="fac-panel '+(facilityBottom===1?'fac-mobile-show':'')+'"><div class="fac-panel-head"><h2>Ventilation runtime by zone</h2>'+control('runtime',[[24,'Last 24 hours'],[8,'Last 8 hours']],facilityRuntimeRange,'Ventilation runtime range')+'</div><div class="fac-main-content"><div class="fac-runtime">'+facilityBars()+'</div><small class="fg-sub">Running % · Remaining time in standby</small></div></section>';
- const alerts='<section class="fac-panel '+(facilityBottom===2?'fac-mobile-show':'')+'"><div class="fac-panel-head"><h2>Facility alerts by priority</h2>'+control('alert',[['active','Active only'],['all','All alerts']],facilityAlertScope,'Alert scope')+'</div><div class="fac-main-content"><div class="fac-alert-totals">'+['High','Medium','Low'].map((p,i)=>{const n=shown.filter(({a})=>a[0]===p).length;return '<div><span>'+p+'</span><span class="fac-bar" aria-hidden="true"><i style="width:'+n*33+'%;background:'+['#ed797e','#f4bc68','#668698'][i]+'"></i></span><b>'+n+'</b></div>'}).join('')+'</div><div class="fac-alerts">'+shown.map(({a,i})=>'<button onclick="facilityAlert('+i+')"><span class="'+(a[0]==='High'?'fac-high':a[0]==='Medium'?'fac-warn':'')+'">'+flatSafe(a[1])+'</span><span>'+a[2]+'</span></button>').join('')+'</div></div></section>';
+ const alerts='<section class="fac-panel '+(facilityBottom===2?'fac-mobile-show':'')+'"><div class="fac-panel-head"><h2>Facility alerts by priority</h2>'+control('alert',[['active','Active only'],['all','All alerts']],facilityAlertScope,'Alert scope')+'</div><div class="fac-main-content"><div class="fac-alert-totals">'+['High','Medium','Low'].map((p,i)=>{const n=shown.filter(({a})=>a[0]===p).length;return '<div data-chart-reading="'+p+' · '+n+' Alerts"><span>'+p+'</span><span class="fac-bar" aria-hidden="true"><i style="width:'+n*33+'%;background:'+['#ed797e','#f4bc68','#668698'][i]+'"></i></span><b>'+n+'</b></div>'}).join('')+'</div><div class="fac-alerts">'+shown.map(({a,i})=>'<button onclick="facilityAlert('+i+')"><span class="'+(a[0]==='High'?'fac-high':a[0]==='Medium'?'fac-warn':'')+'">'+flatSafe(a[1])+'</span><span>'+a[2]+'</span></button>').join('')+'</div></div></section>';
  root.innerHTML=header+metrics+compact+'<div class="fac-middle">'+floor+matrix+'</div><div class="fac-bottom">'+pressure+runtime+alerts+'</div>';requestAnimationFrame(facilityPaint);
 }
 const facilityPreviousRender=render;

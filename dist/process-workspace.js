@@ -62,7 +62,7 @@ function procMount(){
  const mobile='<div class="proc-compact-tabs" aria-label="Process charts">'+['Thickness','Lehr cooling','Schedule'].map((s,i)=>'<button id="proc-chart-tab-'+i+'" class="'+(procMobileChart===i?'active':'')+'" aria-pressed="'+(procMobileChart===i)+'" onclick="procChartTab('+i+')">'+s+'</button>').join('')+'</div>';
  const chartHead=i=>'<div class="proc-chart-head"><h2>'+names[i]+'</h2><button onclick="procDetails('+i+')">View data</button></div>';
  const trend=names.slice(0,2).map((_,i)=>'<section class="proc-chart '+(procMobileChart===i?'proc-current':'')+'">'+chartHead(i)+'<canvas id="proc-chart-'+i+'" aria-hidden="true"></canvas><small id="proc-tip-'+i+'" role="status">'+(i===0?'Measured · Target 4.00 mm · Tolerance ±0.05 mm':'Measured · Dashed target')+'</small></section>').join('');
- const status='<section class="proc-chart '+(procMobileChart===2?'proc-current':'')+'">'+chartHead(2)+'<div class="proc-status"><div class="proc-ring" style="background:'+conic+'"><div><strong>'+counts[0]+'</strong>Feasible</div></div><div class="proc-legend">'+procStatuses.map((s,i)=>'<span><i class="proc-dot" style="--dot:'+procColors[i]+'"></i>'+s+' · '+counts[i]+'</span>').join('')+'</div></div></section>';
+ const status='<section class="proc-chart '+(procMobileChart===2?'proc-current':'')+'">'+chartHead(2)+'<div class="proc-status"><div class="proc-ring" data-chart-reading="'+flatSafe(procStatuses.map((name,i)=>dashboardTitleCase(name)+' '+counts[i]).join(' · '))+'" style="background:'+conic+'"><div><strong>'+counts[0]+'</strong>Feasible</div></div><div class="proc-legend">'+procStatuses.map((s,i)=>'<span><i class="proc-dot" style="--dot:'+procColors[i]+'"></i>'+s+' · '+counts[i]+'</span>').join('')+'</div></div></section>';
  root.innerHTML=top+kpis+tabs+hero+mobile+'<div class="proc-bottom">'+trend+status+'</div>';
  requestAnimationFrame(procPaint);
 }
@@ -79,8 +79,8 @@ function procPaint(){
   function plot(values,color,dash){x.strokeStyle=color;x.lineWidth=2;x.setLineDash(dash);x.beginPath();values.forEach((v,j)=>j?x.lineTo(px(j),py(v)):x.moveTo(px(j),py(v)));x.stroke();x.setLineDash([])}
   plot(s.target,'#c4d3dc',[4,4]);plot(s.values,'#28e2f1',[]);
   x.fillStyle='#c5dce4';x.textAlign='center';s.labels.forEach((l,j)=>{if(w>330||j%2===0)x.fillText(dashboardTitleCase(l),px(j),h-6)});
-  c.onpointermove=e=>{const j=Math.min(s.labels.length-1,Math.max(0,Math.round((e.offsetX-left)*(s.labels.length-1)/(right-left))));$('proc-tip-'+i).textContent=s.labels[j]+' · Measured '+s.values[j]+' '+s.unit+' · Target '+s.target[j]+' '+s.unit};
-  c.onpointerleave=()=>{$('proc-tip-'+i).textContent=i===0?'Measured · Target 4.00 mm · Tolerance ±0.05 mm':'Measured · Dashed target'};
+  c.onpointermove=e=>{const j=Math.min(s.labels.length-1,Math.max(0,Math.round((e.offsetX-left)*(s.labels.length-1)/(right-left))));const reading=s.labels[j]+' · Measured '+s.values[j]+' '+s.unit+' · Target '+s.target[j]+' '+s.unit;$('proc-tip-'+i).textContent=reading;chartHoverShow(e,reading)};
+  c.onpointerleave=()=>{$('proc-tip-'+i).textContent=i===0?'Measured · Target 4.00 mm · Tolerance ±0.05 mm':'Measured · Dashed target';chartHoverHide()};
  });
 }
 const processBeforeRender=render;

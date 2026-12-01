@@ -1,6 +1,15 @@
 'use strict';
 function chartReading(value,unit){
- return value.toLocaleString('en',{maximumFractionDigits:12})+(unit==='%'?'%':' '+unit);
+ const suffix=String(unit??'').trim();
+ return value.toLocaleString('en',{maximumFractionDigits:12})+(suffix&&suffix!=='%'?' ':'')+suffix;
+}
+function chartSegmentReading(x,y,segments){
+ const total=segments.reduce((sum,[value])=>sum+value,0);
+ if(total<=0)return '';
+ const tau=2*Math.PI;
+ const position=((Math.atan2(y,x)+Math.PI/2+tau)%tau)/tau*total;
+ let cumulative=0;
+ return segments.find(([value])=>position<(cumulative+=value))?.[1]??'';
 }
 function chartHoverHide(){
  const tooltip=$('dashboard-chart-hover');
@@ -24,11 +33,15 @@ function chartHoverShow(event,label){
  tooltip.style.top=(above>=8?above:event.clientY+18)+'px';
 }
 document.addEventListener('pointermove',event=>{
- const reading=event.target.closest('[data-chart-reading]');
- if(reading)chartHoverShow(event,reading.dataset.chartReading);
+ const reading=event.target.closest('[data-chart-reading],[data-chart-segments]');
+ if(reading?.hasAttribute('data-chart-segments')){
+  const bounds=reading.getBoundingClientRect();
+  const segments=JSON.parse(decodeURIComponent(reading.dataset.chartSegments));
+  chartHoverShow(event,chartSegmentReading(event.clientX-bounds.left-bounds.width/2,event.clientY-bounds.top-bounds.height/2,segments));
+ }else if(reading)chartHoverShow(event,reading.dataset.chartReading);
 });
 document.addEventListener('pointerout',event=>{
- const reading=event.target.closest('[data-chart-reading]');
+ const reading=event.target.closest('[data-chart-reading],[data-chart-segments]');
  if(reading&&!reading.contains(event.relatedTarget))chartHoverHide();
 });
 document.addEventListener('pointerdown',chartHoverHide,true);
@@ -179,59 +192,34 @@ function flatPaintChart(id,spec){
  }
  x.textAlign='center';x.fillStyle='#b8cadb';spec.labels.forEach((l,i)=>x.fillText(dashboardTitleCase(l.length>12?l.slice(0,11)+'…':l),center(i),h-13,step-3));
  const index=e=>Math.min(spec.labels.length-1,Math.max(0,Math.floor((e.offsetX-left)/step)));
- c.onpointermove=e=>{const i=index(e);$(id+'-tip').textContent=spec.labels[i]+' · '+spec.series.map(([name,v])=>name+' '+v[i]+' '+spec.unit).join(' · ')};
- c.onpointerleave=()=>{$(id+'-tip').textContent=''};
+ c.onpointermove=e=>{const i=index(e);const reading=spec.labels[i]+' · '+spec.series.map(([name,v])=>name+' '+v[i]+' '+spec.unit).join(' · ');$(id+'-tip').textContent=reading;chartHoverShow(e,reading)};
+ c.onpointerleave=()=>{$(id+'-tip').textContent='';chartHoverHide()};
  c.onclick=spec.type==='trend'?null:e=>flatDrill(index(e));
 }
 const flatPhotoRoles=['float','cutting','inspection','tempering','laminating','unassigned'];
 const flatPhotoTitles=['Float-glass ribbon on outfeed rollers','Glass cutting and breakout table','Optical sheet inspection gantry','Roller-hearth tempering furnace','Flat-glass laminating equipment','Flat-sheet transfer and storage'];
-let flatPhotoMode='photo';
 function flatLinePhoto(index,role,large){
  const tile=role==='unassigned'?index:flatPhotoRoles.indexOf(role);
  const title=flatPhotoTitles[tile];
  return '<div class="flat-line-photo'+(large?' flat-line-photo-large':'')+'" style="--photo-x:'+(tile%2)*100+'%;--photo-y:'+Math.floor(tile/2)*50+'%" role="img" aria-label="Illustrative reference: '+title+'"></div>';
 }
-function flatPhotoToggle(mode){flatPhotoMode=mode;flatUpdate('equipment-'+mode)}
-function flatModelHtml(r){
- const p=sheetAssets[r.cfg.role];
- return '<div class="fg-panel"><div class="fg-section-head"><div><h2 class="fg-heading">Equipment Explorer</h2><small>'+flatSafe(r.cfg.name)+' · '+flatSafe(p.name)+'</small></div><button data-focus="configure" onclick="flatEdit()">Configure line</button></div><div class="fg-tabs" aria-label="Equipment stages">'+p.stages.map((s,i)=>'<button data-focus="stage-'+i+'" class="'+(i===flatState.stage?'active':'')+'" aria-pressed="'+(i===flatState.stage)+'" onclick="flatStage('+i+')">'+flatSafe(s)+'</button>').join('')+'</div><div class="fg-tabs" aria-label="Equipment view"><button data-focus="equipment-photo" aria-pressed="'+(flatPhotoMode==='photo')+'" class="'+(flatPhotoMode==='photo'?'active':'')+'" onclick="flatPhotoToggle(\'photo\')">Reference image</button><button data-focus="equipment-schematic" aria-pressed="'+(flatPhotoMode==='schematic')+'" class="'+(flatPhotoMode==='schematic'?'active':'')+'" onclick="flatPhotoToggle(\'schematic\')">Interactive schematic</button></div>'+(flatPhotoMode==='photo'?flatLinePhoto(r.i,r.cfg.role,true)+'<small>'+(r.cfg.role==='unassigned'?'Line equipment is unconfirmed.':'Follows the selected equipment profile.')+'</small>':'<div class="fg-stage"><canvas id="flat-model" role="img" aria-label="'+flatSafe(p.stages[flatState.stage])+' isometric sheet equipment"></canvas>'+p.parts.map((s,i)=>'<button class="fg-hotspot" style="left:'+(19+i*29)+'%;top:'+(i===1?31:53)+'%" onclick="flatEquipment('+i+')" aria-label="'+flatSafe(s)+'" title="'+flatSafe(s)+'">'+(i+1)+'</button>').join('')+'</div><small>'+(r.cfg.role==='unassigned'?'Reference conveyor. Assign a confirmed process to see its equipment stages.':'Reference illustration for the selected equipment profile.')+'</small>')+'</div>';
+function flatModelHtml(record){
+ const profile=sheetAssets[record.cfg.role];
+ const positions=[[25,58],[51,42],[77,68]];
+ const hotspots=profile.parts.map((part,i)=>{
+  const [left,top]=positions[i]??[50,75];
+  const label=flatSafe(dashboardTitleCase(part));
+  return '<button type="button" class="fg-hotspot" style="left:'+left+'%;top:'+top+'%" onclick="flatEquipment('+i+')" aria-label="'+label+'">'+(i+1)+'<span aria-hidden="true">'+label+'</span></button>';
+ }).join('');
+ const stages=profile.stages.length>1?'<div class="fg-tabs" aria-label="Equipment Stages">'+profile.stages.map((stage,i)=>
+  '<button data-focus="stage-'+i+'" class="'+(i===flatState.stage?'active':'')+'" aria-pressed="'+(i===flatState.stage)+'" onclick="flatStage('+i+')">'+flatSafe(stage)+'</button>'
+ ).join('')+'</div>':'';
+ return '<section class="fg-panel fg-photo-panel"><div class="fg-section-head"><div><h2 class="fg-heading">Equipment Explorer</h2><small>'+
+  flatSafe(record.cfg.name)+' · '+flatSafe(profile.name)+'</small></div><button data-focus="configure" onclick="flatEdit()">Configure Line</button></div>'+
+  stages+'<div class="fg-photo-stage">'+flatLinePhoto(record.i,record.cfg.role,true)+hotspots+'</div>'+
+  '<small>'+(record.cfg.role==='unassigned'?'Illustrative Equipment · Line Equipment Is Unconfirmed.':'Illustrative Equipment · '+flatSafe(profile.stages[flatState.stage]))+'</small></section>';
 }
-function flatDrawModel(){
- const c=$('flat-model');if(!c)return;
- const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
- const d=Math.min(devicePixelRatio,2);c.width=w*d;c.height=h*d;
- const x=c.getContext('2d');x.scale(d,d);const s=Math.min(w/9,h/5.5);
- const p=([a,b,z])=>[w*.49+(a-z*.57)*s,h*.76+(a*.28+z*.42-b)*s];
- function shape(points,fill,stroke='#214256'){
-  x.beginPath();points.map(p).forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();
-  if(fill){x.fillStyle=fill;x.fill()}x.strokeStyle=stroke;x.stroke();
- }
- function box(a,b,z,l,t,depth,colors){
-  shape([[a,b,z+depth],[a+l,b,z+depth],[a+l,b+t,z+depth],[a,b+t,z+depth]],colors[0]);
-  shape([[a+l,b,z],[a+l,b,z+depth],[a+l,b+t,z+depth],[a+l,b+t,z]],colors[1]);
-  shape([[a,b+t,z],[a+l,b+t,z],[a+l,b+t,z+depth],[a,b+t,z+depth]],colors[2]);
- }
- const frame=['#416278','#2a475c','#6b8797'],metal=['#5c879a','#33556a','#9ab1b9'],glass=['#2b9aabbb','#2b9aab88','#73e8ed99'];
- for(let i=-5;i<=5;i++)shape([[i,0,-3],[i,0,3]],null,'#28495b66');
- for(let i=-3;i<=3;i++)shape([[-5,0,i],[5,0,i]],null,'#28495b66');
- for(let i=0;i<4;i++){const a=-3.2+i*2;box(a,0,-.78,.15,.85,.15,frame);box(a,0,.68,.15,.85,.15,frame)}
- box(-3.45,.75,-.88,6.9,.15,.16,frame);
- for(let i=0;i<19;i++)box(-3.35+i*.36,.78,-.79,.11,.15,1.58,metal);
- box(-3.45,.75,.73,6.9,.15,.16,frame);
- const role=flatConfig[flatState.selected].role;
- if(role==='float')box(-3,.95,-.65,6,.10,1.23,glass);
- else for(let i=0;i<3;i++)box(-2.95+i*2,.95,-.62,1.66,.075,1.21,glass);
- if(role==='float'||role==='tempering'){
-  const hot=flatState.stage===0,outer=hot?['#6f5150','#523a43','#ae7863']:['#325c72','#254254','#6d9daf'];
-  box(-1.44,.91,-.98,2.88,.98,.16,outer);box(-1.44,.91,.81,2.88,.98,.16,outer);box(-1.44,1.83,-.98,2.88,.19,1.95,outer);
-  for(let i=0;i<5;i++)box(-1.13+i*.48,2.02,-.24,.20,.14,.43,metal);
- }else if(role!=='unassigned'){
-  box(-.25,.92,-.89,.25,1.09,.22,frame);box(-.25,.92,.68,.25,1.09,.22,frame);box(-.25,1.97,-.89,.30,.19,1.80,metal);
-  const attachment=role==='inspection'?['#277c92','#184a65','#57bed1']:['#8f775c','#655241','#ccac80'];
-  box(-.13,1.67,-.20,.28,.30,.43,attachment);
-  if(role==='cutting'&&flatState.stage===1)for(let i=0;i<3;i++)box(.24+i*.23,1.02,-.62,.025,.02,1.21,attachment);
- }
-}
+
 function flatMount(){
  let root=$('flat-workspace');
  if(!root)return;
@@ -249,13 +237,18 @@ function flatMount(){
  return '<button data-focus="line-'+i+'" class="fg-line" aria-pressed="'+(flatState.selected===i)+'" onclick="flatPick('+i+')">'+flatLinePhoto(i,l.cfg.role,false)+'<strong>'+flatSafe(l.cfg.name)+'</strong><small>'+flatSafe(l.cfg.role==='unassigned'?'Function unassigned':p.name)+'</small><span class="fg-status" data-state="'+l.status+'">● '+l.status+'</span><span>'+operating+'</span></button>'}).join('')+'</div>';
  const profile=sheetAssets[r.cfg.role],trend=flatTrend(r,profile),events=flatEvents(r);
  const trendSpec={type:'trend',unit:profile.unit,labels:trend.map((_,i)=>'S'+(i+1)),series:[[profile.metric,trend]],band:[profile.target*.98,profile.target*1.02]};
- const trendHtml='<div class="fg-panel"><h2 class="fg-heading">'+flatSafe(profile.metric)+' · '+flatSafe(r.cfg.name)+'</h2><small>Simulation samples · target band '+flatNumber(trendSpec.band[0],2)+'–'+flatNumber(trendSpec.band[1],2)+' '+profile.unit+'</small>'+flatChartHtml('flat-trend',trendSpec)+'<h3>Recent line events</h3>'+events.map(([date,time,title,type],i)=>'<div class="fg-event"><div><strong>'+title+'</strong><small>'+date+' · '+time+' · '+type+'</small></div><button onclick="flatEvent('+i+')">Inspect</button></div>').join('')+'</div>';
+ const lineSummary='<section class="fg-line-summary" aria-label="Selected Line Shift Summary"><h3>Selected Line Shift Summary</h3><dl>'+
+  [['Output',flatNumber(r.actual)+' m²'],['Planned',flatNumber(r.plan)+' m²'],['First-Pass Accepted',flatNumber(r.good)+' m²'],
+   ['Running',flatNumber(r.running)+' min'],['Changeover',flatNumber(r.change)+' min'],['Downtime',flatNumber(r.downtime)+' min']].map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+
+  '</dl></section>';
+
+ const trendHtml='<div class="fg-panel"><h2 class="fg-heading">'+flatSafe(profile.metric)+' · '+flatSafe(r.cfg.name)+'</h2><small>Simulation samples · target band '+flatNumber(trendSpec.band[0],2)+'–'+flatNumber(trendSpec.band[1],2)+' '+profile.unit+'</small>'+flatChartHtml('flat-trend',trendSpec)+'<h3>Recent line events</h3>'+events.map(([date,time,title,type],i)=>'<div class="fg-event"><div><strong>'+title+'</strong><small>'+date+' · '+time+' · '+type+'</small></div><button onclick="flatEvent('+i+')">Inspect</button></div>').join('')+lineSummary+'</div>';
  const chartTitle=['Planned vs. actual output','Effectiveness against target','Line time by state','Downtime by line and shift'][flatState.pillar];
  const pillar='<section class="fg-panel"><h2 class="fg-heading">Operational Pillars</h2><div class="fg-tabs">'+flatPillars.map((p,i)=>'<button data-focus="pillar-'+i+'" aria-pressed="'+(flatState.pillar===i)+'" class="'+(flatState.pillar===i?'active':'')+'" onclick="flatPillar('+i+')">'+p+'</button>').join('')+'</div><h3>'+chartTitle+'</h3>'+flatChartHtml('flat-pillar',flatChartSpec(rows))+'</section>';
  root.innerHTML=header+band+cards+(flatState.mode==='network'?pillar+'<div class="fg-detail" style="margin-top:13px">'+flatModelHtml(r)+trendHtml+'</div>':'<div class="fg-detail">'+flatModelHtml(r)+trendHtml+'</div>'+pillar)+(flatState.mode==='detail'&&r.cfg.role==='inspection'?flatQualityMarkup():'');
  flatPaintAll();
 }
-function flatPaintAll(){flatChartData.forEach((spec,id)=>flatPaintChart(id,spec));flatDrawModel();flatPaintQuality()}
+function flatPaintAll(){flatChartData.forEach((spec,id)=>flatPaintChart(id,spec));flatPaintQuality()}
 function flatQuality(){
  const names=['Scratches','Bubbles / seeds','Stones','Edge chips','Optical distortion'];
  const scope=page===2?flatState.selected:site;

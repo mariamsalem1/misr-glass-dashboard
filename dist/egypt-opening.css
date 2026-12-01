@@ -120,17 +120,39 @@ body.egypt-opening .egypt-navigation{top:var(--map-handle-midpoint);min-height:v
 }
 #egypt-regional-toggle:hover,#egypt-regional-toggle[aria-expanded=true]{background:#1b4658;border-color:#6ddbea}
 #egypt-regional-panel{
- width:min(290px,calc(100vw - 42px));max-height:var(--map-handle-height);
- overflow:auto;margin-left:5px;padding:6px 8px 5px;border:1px solid #6194a7;border-radius:9px;
- background:#0c2333ed;box-shadow:0 7px 20px #0208149c;
+ position:fixed;inset:auto 12px 12px 42px;
+ width:auto;max-height:min(54dvh,400px);overflow:auto;
+ padding:9px 11px 11px;border:1px solid #55899e;border-radius:10px;
+ background:linear-gradient(155deg,#102735fa,#061420fa 75%);
+ box-shadow:0 7px 22px #01070eaa,inset 0 1px #a1eafb26;
 }
-.egypt-regional-heading{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.egypt-regional-heading h2{margin:0;font-size:13px}
-#egypt-regional-close{padding:1px 6px;line-height:1.2}
-#egypt-regional-panel table{min-width:0;table-layout:auto;font-size:11px}
-#egypt-regional-panel :is(th,td){padding:4px;white-space:nowrap;color:inherit;font-size:11px}
-#egypt-regional-panel :is(th,td):not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
-#egypt-regional-panel small{font-size:10px}
+.egypt-regional-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.egypt-regional-heading h2{margin:0;font-size:clamp(14px,1.4vw,20px)}
+#egypt-regional-close{padding:2px 7px;line-height:1.2}
+.regional-scope{margin:0 0 8px;color:#b5cedd;font-size:11px}
+.regional-charts{display:grid;grid-template-columns:minmax(165px,1.45fr) repeat(6,minmax(0,1fr));gap:6px}
+.regional-charts article{min-width:0;padding:7px 5px;border:1px solid #416075;border-radius:7px;background:#081925}
+.regional-charts h3{font-size:clamp(10px,1vw,14px);margin:0 0 4px;line-height:1.22}
+.regional-charts small{font-size:10px;color:#b7cede}
+.regional-gauge{text-align:center}
+.regional-dial{width:clamp(52px,6vw,88px);aspect-ratio:1;margin:4px auto 1px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from 225deg,var(--dial-color) var(--dial-fill),#284755 var(--dial-fill) 270deg,transparent 270deg)}
+.regional-dial strong{width:77%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#081925;color:#f0fbff;font-size:clamp(13px,1.4vw,19px);font-variant-numeric:tabular-nums}
+.regional-sites{display:grid;align-content:start;gap:5px}
+.regional-sites button{display:grid;grid-template-columns:1fr auto;gap:3px 5px;text-align:left;padding:3px 5px;font-size:11px}
+.regional-sites button i{height:3px;grid-column:1/-1;background:linear-gradient(90deg,#53e0ee var(--site-fill),#274352 var(--site-fill));border-radius:8px}
+.regional-sites button strong{color:#a6f4fa}
+@media(min-width:1000px) and (min-height:630px){
+ .egypt-regional-open .egypt-panel{bottom:225px}
+}
+@media(max-width:999px){
+ .regional-charts{grid-template-columns:repeat(4,minmax(104px,1fr))}
+}
+@media(max-width:570px){
+ #egypt-regional-panel{right:7px;bottom:7px;padding:7px}
+ .regional-charts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .regional-sites{grid-column:1/-1}
+ .regional-dial{width:57px}
+}
 header .header-logos{display:flex;align-items:center;gap:clamp(5px,1vw,14px);flex:none}
 header .header-logos img{background:transparent;border-radius:0;width:clamp(29px,4vw,52px)}
 header .header-logos .header-schneider{width:clamp(55px,7vw,106px)}

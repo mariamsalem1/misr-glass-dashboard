@@ -41,7 +41,7 @@ function utilityMount(){
   return '<button class="utility-'+type+'" id="utility-'+type+'-'+i+'" aria-pressed="'+(i===utilitySelected)+'" style="--u-color:'+r.color+'" onclick="utilityChoose('+i+',\''+type+'\')">'+(large?'<h2><span class="utility-icon" aria-hidden="true">'+r.icon+'</span>'+r.name+'</h2>':'<span>'+r.label+'</span>')+'<strong>'+utilityFormat(r.amount)+' <span class="utility-unit">'+r.unit+'</span></strong>'+(large?'<small>'+r.label+'</small><canvas id="utility-spark-'+i+'" aria-hidden="true"></canvas><small>'+utilityFormat(r.ratio,0)+'% · '+caption+'</small>':'<small>Whole factory · '+r.periodName+'</small>')+'</button>';
  }
  const resources=utilityResources.map((_,i)=>utilityData(i));
- root.innerHTML=filters+'<div class="utility-kpis" aria-label="Utility totals">'+resources.map((r,i)=>card(r,i,false)).join('')+'</div><div class="utility-strip"><strong>Utilities intelligence</strong><span>'+flatSafe(d.siteName)+' · '+d.periodName+' · Whole factory</span><button onclick="utilityBreakdown()">Usage breakdown</button></div><div class="utility-body"><section class="utility-selector" aria-label="Select a utility">'+resources.map((r,i)=>card(r,i,true)).join('')+'</section><section class="utility-detail" style="--u-color:'+d.color+'" aria-label="Selected utility outlook"><div class="utility-heading"><div><h2>'+d.name+' · Resource outlook</h2><small>Select a chart point to inspect its reading</small></div><button onclick="utilityInspect()">Inspect</button></div><div class="utility-meter"><div class="utility-ring" style="--u-ratio:'+Math.min(d.ratio,100)+'%"><div><strong>'+ratio+'%</strong><small>'+(renewable?'Demand share':'Budget used')+'</small></div></div><div class="utility-meter-data"><strong>'+utilityFormat(d.amount)+' <span class="utility-unit">'+d.unit+'</span></strong><div><small>'+(renewable?'Electricity demand':'Period budget')+' · '+utilityFormat(d.denominator)+' '+d.unit+'</small></div><div class="utility-reading"><span>'+d.reading+'</span><b>'+flatSafe(d.readingValue)+'</b></div></div></div><div class="utility-chart"><div class="utility-heading"><h2>'+d.name+' profile</h2><small>'+d.unit+' per interval</small></div><canvas id="utility-trend" aria-hidden="true"></canvas><p id="utility-tip" class="utility-tip" role="status"></p><details class="utility-table"><summary>View chart data</summary>'+utilityTable(['Interval','Total ('+d.unit+')','Details'],d.samples.map((v,i)=>[d.labels[i],utilityFormat(v),'<button onclick="utilityInspect('+i+')">Inspect '+d.labels[i]+'</button>']))+'</details></div><p class="utility-foot">Simulation data · Meter readings, budgets, and renewable capacity are illustrative.</p></section></div>';
+ root.innerHTML=filters+'<div class="utility-kpis" aria-label="Utility totals">'+resources.map((r,i)=>card(r,i,false)).join('')+'</div><div class="utility-strip"><strong>Utilities intelligence</strong><span>'+flatSafe(d.siteName)+' · '+d.periodName+' · Whole factory</span><button onclick="utilityBreakdown()">Usage breakdown</button></div><div class="utility-body"><section class="utility-selector" aria-label="Select a utility">'+resources.map((r,i)=>card(r,i,true)).join('')+'</section><section class="utility-detail" style="--u-color:'+d.color+'" aria-label="Selected utility outlook"><div class="utility-heading"><div><h2>'+d.name+' · Resource outlook</h2><small>Select a chart point to inspect its reading</small></div><button onclick="utilityInspect()">Inspect</button></div><div class="utility-meter"><div class="utility-ring" data-chart-reading="'+flatSafe((renewable?'Demand Share':'Budget Used')+' · '+chartReading(Number(d.ratio.toFixed(2)),'%'))+'" style="--u-ratio:'+Math.min(d.ratio,100)+'%"><div><strong>'+ratio+'%</strong><small>'+(renewable?'Demand share':'Budget used')+'</small></div></div><div class="utility-meter-data"><strong>'+utilityFormat(d.amount)+' <span class="utility-unit">'+d.unit+'</span></strong><div><small>'+(renewable?'Electricity demand':'Period budget')+' · '+utilityFormat(d.denominator)+' '+d.unit+'</small></div><div class="utility-reading"><span>'+d.reading+'</span><b>'+flatSafe(d.readingValue)+'</b></div></div></div><div class="utility-chart"><div class="utility-heading"><h2>'+d.name+' profile</h2><small>'+d.unit+' per interval</small></div><canvas id="utility-trend" aria-hidden="true"></canvas><p id="utility-tip" class="utility-tip" role="status"></p><details class="utility-table"><summary>View chart data</summary>'+utilityTable(['Interval','Total ('+d.unit+')','Details'],d.samples.map((v,i)=>[d.labels[i],utilityFormat(v),'<button onclick="utilityInspect('+i+')">Inspect '+d.labels[i]+'</button>']))+'</details></div><p class="utility-foot">Simulation data · Meter readings, budgets, and renewable capacity are illustrative.</p></section></div>';
  requestAnimationFrame(utilityPaint);
 }
 function utilityPaint(){
@@ -66,13 +66,16 @@ function utilityDraw(c,d,full){
  line();ctx.strokeStyle=d.color;ctx.lineWidth=2;ctx.stroke();
  ctx.textAlign='center';
  d.samples.forEach((v,i)=>{ctx.fillStyle=d.color;ctx.beginPath();ctx.arc(x(i),y(v),full?3.7:2.8,0,Math.PI*2);ctx.fill();if(full){ctx.fillStyle='#c4d5e7';ctx.fillText(d.labels[i].replace('Interval ','I').replace('Bucket ','B').replace('Day ','D'),x(i),h-4)}});
- if(full){
-  c.style.cursor='pointer';
-  const hit=e=>Math.round(Math.max(0,Math.min(6,(e.offsetX-left)*6/(right-left))));
-  c.onpointermove=e=>{const i=hit(e);$('utility-tip').textContent=d.labels[i]+' · '+utilityFormat(d.samples[i])+' '+d.unit};
-  c.onpointerleave=()=>{$('utility-tip').textContent=''};
-  c.onclick=e=>utilityInspect(hit(e));
- }
+ const maxIndex=d.samples.length-1;
+ const hit=e=>Math.round(Math.max(0,Math.min(maxIndex,(e.offsetX-left)*maxIndex/(right-left))));
+ c.onpointermove=e=>{
+  const i=hit(e);
+  const reading=dashboardTitleCase(d.labels[i])+' · '+chartReading(d.samples[i],d.unit);
+  if(full)$('utility-tip').textContent=reading;
+  chartHoverShow(e,reading);
+ };
+ c.onpointerleave=()=>{if(full)$('utility-tip').textContent='';chartHoverHide()};
+ if(full){c.style.cursor='pointer';c.onclick=e=>utilityInspect(hit(e))}
 }
 const utilityBeforeRender=render;
 render=function(){
